@@ -104,7 +104,7 @@ public class OrderServiceTest {
         int orderId = orderService.placeOrder("gal", "home", new ArrayList<>());
         orderService.pickUpNextOrder(courierId);
 
-        assertEquals(OrderStatus.ON_THE_WAY,orderService.getOrder(orderId).getStatus());
+        assertEquals(OrderStatus.ON_THE_WAY, orderService.getOrder(orderId).getStatus());
     }
 
 
@@ -112,12 +112,12 @@ public class OrderServiceTest {
     public void pickUpThrowsWhenCourierHasNoOrders() {
         int courierId = orderService.addCourier("Yossi");
 
-        assertThrows(IllegalStateException.class,() -> orderService.pickUpNextOrder(courierId));
+        assertThrows(IllegalStateException.class, () -> orderService.pickUpNextOrder(courierId));
     }
 
     @Test
     public void pickUpThrowsForUnknownCourier() {
-        assertThrows(IllegalArgumentException.class,() -> orderService.pickUpNextOrder(999));
+        assertThrows(IllegalArgumentException.class, () -> orderService.pickUpNextOrder(999));
     }
 
     @Test
@@ -127,14 +127,14 @@ public class OrderServiceTest {
         int orderId = orderService.pickUpNextOrder(courierId);
         orderService.markDelivered(orderId);
 
-        assertEquals(OrderStatus.DELIVERED,orderService.getOrder(orderId).getStatus());
+        assertEquals(OrderStatus.DELIVERED, orderService.getOrder(orderId).getStatus());
     }
 
     @Test
     public void markDeliveredThrowsWhenNotPickedUp() {
         int courierId = orderService.addCourier("Yossi");
         int orderId = orderService.placeOrder("gal", "home", new ArrayList<>());
-        assertThrows(IllegalStateException.class,() -> orderService.markDelivered(orderId));
+        assertThrows(IllegalStateException.class, () -> orderService.markDelivered(orderId));
     }
 
     @Test
@@ -144,11 +144,11 @@ public class OrderServiceTest {
         orderService.pickUpNextOrder(courierId);
         orderService.markDelivered(orderId);
 
-        assertThrows(IllegalStateException.class,() -> orderService.markDelivered(orderId));
+        assertThrows(IllegalStateException.class, () -> orderService.markDelivered(orderId));
     }
 
     @Test
     public void markDeliveredThrowsForUnknownOrder() {
-        assertThrows(IllegalArgumentException.class,() -> orderService.markDelivered(999));
+        assertThrows(IllegalArgumentException.class, () -> orderService.markDelivered(999));
     }
 }

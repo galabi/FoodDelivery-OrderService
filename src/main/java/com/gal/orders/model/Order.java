@@ -2,6 +2,7 @@ package com.gal.orders.model;
 
 import java.util.List;
 
+// An order to deliver. Starts as WAITING; only its status can change after it is created.
 public class Order {
     private final int id;
     private final String customerName, address;
@@ -12,6 +13,7 @@ public class Order {
         this.id = id;
         this.customerName = customerName;
         this.address = address;
+        // A read-only copy, so the order can't be changed from outside.
         this.itemsInOrder = List.copyOf(itemsInOrder);
     }
 
@@ -19,6 +21,7 @@ public class Order {
         return id;
     }
 
+    // Calculated from the items each time, so it always matches them.
     public int getPrice() {
         int price = 0;
         for (OrderItem item : itemsInOrder) {

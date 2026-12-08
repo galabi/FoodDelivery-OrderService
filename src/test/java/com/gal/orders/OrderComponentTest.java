@@ -11,6 +11,8 @@ import com.gal.orders.repository.OrderRepository;
 import com.gal.orders.service.OrderService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 
@@ -27,11 +29,30 @@ public class OrderComponentTest {
 
     @BeforeEach
     public void setup() {
-        IIncomingMessageRouter<Order> router = AlgorithmLoader.loadRouter("LEAST_CONNECTIONS");
+        orderController = buildController("LEAST_CONNECTIONS");
+    }
+
+    // Builds all layers like a main() would. The routing algorithm is chosen only here, by name.
+    private OrderController buildController(String routerType) {
+        IIncomingMessageRouter<Order> router = AlgorithmLoader.loadRouter(routerType);
         OrderRepository orderRepository = new OrderRepository();
         courierRepository = new CourierRepository();
         OrderService service = new OrderService(orderRepository, courierRepository, router);
-        orderController = new OrderController(service);
+        return new OrderController(service);
+    }
+
+    // The same flow runs with each routing algorithm, and nothing else in the code changes.
+    @ParameterizedTest
+    @ValueSource(strings = {"ROUND_ROBIN", "RANDOM", "LEAST_CONNECTIONS"})
+    public void switchingStrategyNeedsNoOtherChanges(String routerType) {
+        OrderController controller = buildController(routerType);
+
+        int courierId = controller.addCourier("Yossi");
+        int orderId = controller.placeOrder("Dana", "Herzl 1", items);
+        controller.pickUpNextOrder(courierId);
+        controller.markDelivered(orderId);
+
+        assertEquals(OrderStatus.DELIVERED, controller.getOrder(orderId).getStatus());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.gal.orders.model;
 
+// One line of an order: which dish, its price per item and the amount. Never changes once created.
 public class OrderItem {
     private final int dishId, pricePerItem, amount;
     private final String dishName;

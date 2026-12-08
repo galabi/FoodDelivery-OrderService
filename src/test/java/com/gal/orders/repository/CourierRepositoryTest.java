@@ -9,7 +9,7 @@ public class CourierRepositoryTest {
     CourierRepository repo;
 
     @BeforeEach
-    public void setup(){
+    public void setup() {
         repo = new CourierRepository();
     }
 
@@ -18,7 +18,7 @@ public class CourierRepositoryTest {
         int idGal = repo.addCourier("Gal");
         int idOr = repo.addCourier("Or");
 
-        assertNotEquals(idGal,idOr);
+        assertNotEquals(idGal, idOr);
     }
 
     @Test
@@ -26,7 +26,7 @@ public class CourierRepositoryTest {
         int idGal = repo.addCourier("Gal");
         String name = repo.findById(idGal).getName();
 
-        assertEquals("Gal",name);
+        assertEquals("Gal", name);
     }
 
     @Test

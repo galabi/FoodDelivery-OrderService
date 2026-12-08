@@ -6,14 +6,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+// Keeps couriers in memory and gives each new one a unique id.
 public class CourierRepository {
 
     private final Map<Integer, Courier> courierMap = new HashMap<>();
     private int nextId = 1;
 
-    public int addCourier(String name){
-        Courier courier = new Courier(nextId++,name);
-        courierMap.put(courier.getId(),courier);
+    public int addCourier(String name) {
+        Courier courier = new Courier(nextId++, name);
+        courierMap.put(courier.getId(), courier);
         return courier.getId();
     }
 
@@ -25,7 +26,7 @@ public class CourierRepository {
         return List.copyOf(courierMap.values());
     }
 
-    public void remove(int id){
+    public void remove(int id) {
         courierMap.remove(id);
     }
 

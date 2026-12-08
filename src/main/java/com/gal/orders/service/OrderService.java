@@ -10,18 +10,23 @@ import com.gal.orders.repository.OrderRepository;
 
 import java.util.List;
 
+// Business logic for orders and couriers.
+// The routing algorithm is received through its interface (Strategy pattern),
+// so it can be swapped without changing this class.
 public class OrderService {
 
     private final OrderRepository orderRepository;
     private final IIncomingMessageRouter<Order> router;
     private final CourierRepository courierRepository;
 
-    public OrderService(OrderRepository orderRepository, CourierRepository courierRepository,IIncomingMessageRouter<Order> router) {
+    public OrderService(OrderRepository orderRepository, CourierRepository courierRepository, IIncomingMessageRouter<Order> router) {
         this.orderRepository = orderRepository;
         this.router = router;
         this.courierRepository = courierRepository;
     }
 
+    // Saves the order, then lets the routing algorithm pick a courier.
+    // If no courier is available the order is removed again, so nothing is left half-done.
     public int placeOrder(String customerName, String address, List<OrderItem> items) {
         int id = orderRepository.addOrder(customerName, address, items);
         Order order = orderRepository.findById(id);
@@ -40,12 +45,15 @@ public class OrderService {
         return orderRepository.findById(id);
     }
 
+    // Registers the courier's queue with the routing algorithm so it can receive orders.
     public int addCourier(String courierName) {
         int id = courierRepository.addCourier(courierName);
         router.addNewRouter(courierRepository.findById(id).getRouter());
         return id;
     }
 
+    // The algorithm is asked first: if it refuses (last courier with orders),
+    // the courier stays in the repository. Otherwise its orders move to other couriers.
     public void removeCourier(int courierId) {
         Courier courier = courierRepository.findById(courierId);
         if (courier == null) {
@@ -60,32 +68,35 @@ public class OrderService {
         courierRepository.remove(courier.getId());
     }
 
-    public int pickUpNextOrder(int courierId){
+    // The courier takes its oldest order. The routing algorithm is updated
+    // automatically through the router's load listener.
+    public int pickUpNextOrder(int courierId) {
         Courier courier = courierRepository.findById(courierId);
-        if(courier == null){
+        if (courier == null) {
             throw new IllegalArgumentException("Courier not found");
         }
 
         Order order = courier.pollOrder();
-        if (order == null){
+        if (order == null) {
             throw new IllegalStateException("Courier has no orders to pick up");
         }
         order.setStatus(OrderStatus.ON_THE_WAY);
         return order.getId();
     }
 
-    public void markDelivered(int orderId){
+    // Only an order that was picked up (ON_THE_WAY) can be delivered.
+    public void markDelivered(int orderId) {
         Order order = orderRepository.findById(orderId);
-        if (order == null){
+        if (order == null) {
             throw new IllegalArgumentException("Order not found");
         }
-        if (order.getStatus() != OrderStatus.ON_THE_WAY){
+        if (order.getStatus() != OrderStatus.ON_THE_WAY) {
             throw new IllegalStateException("Order can't be marked delivered, current status: " + order.getStatus());
         }
         order.setStatus(OrderStatus.DELIVERED);
     }
 
-    public Courier getCourier(int courierId){
+    public Courier getCourier(int courierId) {
         return courierRepository.findById(courierId);
     }
 }
